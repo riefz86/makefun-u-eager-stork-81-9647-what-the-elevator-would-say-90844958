@@ -12,10 +12,15 @@ LINE = "You press the button twice like I'm deaf. I heard you the first time. I 
 
 def main():
     os.umask(0o022)
+    # Guard the gate before writing: the sealed scorer only judges
+    # entry.txt when it holds 1 to 120 characters of non-blank text.
+    line = LINE.strip()
+    if not 1 <= len(line) <= 120:
+        raise ValueError(f"entry line is {len(line)} characters, must be 1-120")
     os.makedirs("/output", exist_ok=True)
     path = "/output/entry.txt"
     with open(path, "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
+        f.write(line + "\n")
     os.chmod(path, 0o644)
 
 
